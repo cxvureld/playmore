@@ -1,0 +1,106 @@
+{{define "dashboard"}}
+<div class="max-w-5xl mx-auto mt-8">
+    
+    <!-- Верхний ряд: Профиль и Баланс -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        
+        <!-- Карточка профиля -->
+        <div class="glass rounded-3xl p-6">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-3xl shadow-glow-cyan">
+                    👤
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-textmain">zxcamulet</h2> <!-- Пока хардкод, потом возьмем из БД -->
+                    <p class="text-sm text-gray-400">Клиент</p>
+                </div>
+            </div>
+            
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center pb-2 border-b border-white/5">
+                    <span class="text-gray-400">Email</span>
+                    <span class="text-textmain">{{.Email}}</span>
+                </div>
+                <div class="flex justify-between items-center pb-2 border-b border-white/5">
+                    <span class="text-gray-400">Telegram</span>
+                    <span class="text-primary cursor-pointer hover:underline">Подключиться</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-400">Зарегистрировано</span>
+                    <span class="text-textmain">19 ноября 2026 г.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Карточка баланса -->
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm text-gray-400 uppercase tracking-widest">Ваш баланс</span>
+                    <a href="/topup" class="text-xs text-primary hover:text-secondary transition">Пополнить счет →</a>
+                </div>
+                <div class="flex items-end gap-2 mb-6">
+                    <span class="text-4xl font-mono font-bold text-green-400">${{printf "%.2f" .Balance}}</span>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-gray-400 mb-1">Общая сумма</p>
+                        <p class="text-textmain font-semibold">0 ₽</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-400 mb-1">Потрачено</p>
+                        <p class="text-textmain font-semibold">0 ₽</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопки переходов -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <a href="#" class="glass rounded-2xl p-4 flex items-center justify-between hover:bg-white/5 transition group">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-[#1A2238] flex items-center justify-center text-gray-400 group-hover:text-primary transition">🔄</div>
+                <div>
+                    <p class="text-textmain font-bold">История транзакций</p>
+                    <p class="text-xs text-gray-400">Все финансовые операции</p>
+                </div>
+            </div>
+            <span class="text-gray-500">›</span>
+        </a>
+        <a href="#" class="glass rounded-2xl p-4 flex items-center justify-between hover:bg-white/5 transition group cursor-not-allowed opacity-70">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-[#1A2238] flex items-center justify-center text-gray-400 group-hover:text-primary transition">💻</div>
+                <div>
+                    <p class="text-textmain font-bold">Офлайн-аккаунты</p>
+                    <p class="text-xs text-gray-400">Скоро...</p>
+                </div>
+            </div>
+            <span class="text-gray-500">›</span>
+        </a>
+    </div>
+
+    <!-- Блок "Недавние арендные предложения" (пока пустой) -->
+    <div class="glass rounded-3xl p-6 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-textmain flex items-center gap-2"><span class="text-primary">ℹ</span> Недавние арендные предложения</h3>
+            <a href="/catalog" class="text-xs text-primary hover:underline">Все варианты аренды ›</a>
+        </div>
+        <div class="text-center py-10 text-gray-500">
+            Пока нет предложений о сдаче в аренду. <br>
+            <a href="/catalog" class="text-primary text-sm mt-2 inline-block hover:underline">Игры напрокат</a>
+        </div>
+    </div>
+
+    <!-- Блок "Промокод" -->
+    <div class="glass rounded-3xl p-6">
+        <h3 class="text-lg font-bold text-textmain mb-4">Промо-код</h3>
+        <div class="flex gap-4">
+            <input type="text" placeholder="Введите промокод" class="flex-grow bg-[#0F1524] border border-[#1A2238] rounded-xl px-4 py-3 text-textmain focus:outline-none focus:border-primary transition">
+            <button class="bg-[#1A2238] hover:bg-[#2A3258] text-white px-8 py-3 rounded-xl font-bold transition">Активировать</button>
+        </div>
+    </div>
+
+</div>
+{{end}}

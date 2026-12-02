@@ -1,0 +1,192 @@
+{{define "catalog"}}
+<div class="mt-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-textmain">Каталог игр</h1>
+        <p class="text-sm text-gray-400">Найдено игр: {{.Total}}</p>
+    </div>
+    
+    <!-- Инпут поиска -->
+    <div class="mb-8">
+        <input 
+            type="search" 
+            name="q" 
+            placeholder="Поиск игр..." 
+            value="{{.Query}}"
+            class="w-full max-w-md bg-[#0F1524] border border-[#1A2238] rounded-xl px-4 py-3 text-textmain focus:outline-none focus:border-primary transition"
+            hx-get="/catalog" 
+            hx-trigger="keyup changed delay:300ms" 
+            hx-target="#game-grid-container" 
+            hx-swap="innerHTML"
+        >
+    </div>
+
+    {{template "game_grid" .}}
+</div>
+
+<!-- Модалка аренды -->
+<div id="rentModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black/70 backdrop-blur-sm transition-opacity">
+    <div class="bg-[#0F1524] border border-[#1A2238] rounded-2xl w-full max-w-md mx-4 relative overflow-hidden shadow-2xl">
+        
+        <!-- Шапка с картинкой -->
+        <div class="relative h-32 w-full">
+            <img id="modalImage" src="" class="w-full h-full object-cover opacity-50">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0F1524] to-transparent"></div>
+            <button onclick="closeModal()" class="absolute top-3 right-3 bg-black/50 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-black/80 transition">✕</button>
+        </div>
+
+        <div class="p-6 relative -mt-10">
+            <div class="flex items-end justify-between mb-1">
+                <h2 id="modalGameName" class="text-2xl font-bold text-white">Название игры</h2>
+                <span class="text-xs text-gray-400 bg-[#1A2238] px-2 py-1 rounded">ID: <span id="modalGameId"></span></span>
+            </div>
+            
+            <div class="flex items-center gap-3 mb-6">
+                <span class="text-sm font-semibold text-white"><span id="modalPrice"></span> /час</span>
+                <span class="bg-[#1A4D2E] text-[#4ADE80] text-xs px-2 py-1 rounded-full border border-[#4ADE80]/30">В наличии <span id="modalAvailable"></span> штук</span>
+            </div>
+
+            <!-- Выбор часов -->
+            <div class="mb-4">
+                <label class="block text-sm text-gray-400 mb-2">Выберите продолжительность</label>
+                <div class="grid grid-cols-3 gap-2 mb-2" id="presetButtons">
+                    <button onclick="setHours(1)" class="preset-btn bg-[#1A2238] hover:bg-[#2A3258] text-white py-2 rounded-lg text-sm transition">1 ч</button>
+                    <button onclick="setHours(6)" class="preset-btn bg-[#1A2238] hover:bg-[#2A3258] text-white py-2 rounded-lg text-sm transition">6 ч</button>
+                    <button onclick="setHours(12)" class="preset-btn bg-[#1A2238] hover:bg-[#2A3258] text-white py-2 rounded-lg text-sm transition">12 ч</button>
+                    <button onclick="setHours(24)" class="preset-btn bg-[#1A2238] hover:bg-[#2A3258] text-white py-2 rounded-lg text-sm transition">1 день</button>
+                    <button onclick="setHours(72)" class="preset-btn bg-[#1A2238] hover:bg-[#2A3258] text-white py-2 rounded-lg text-sm transition">3 дня</button>
+                    <button onclick="setHours(168)" class="preset-btn bg-[#1A2238] hover:bg-[#2A3258] text-white py-2 rounded-lg text-sm transition">1 неделя</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-gray-400">Или введите:</span>
+                    <input type="number" id="rentHours" value="1" min="1" max="720" oninput="calculateTotal()" class="w-24 bg-[#1A2238] border border-[#2A3258] rounded-lg px-3 py-1 text-white text-center focus:outline-none focus:border-primary transition">
+                    <span class="text-sm text-gray-400">часы</span>
+                </div>
+            </div>
+
+            <!-- Итоговая сумма -->
+            <div class="bg-[#070B12] rounded-xl p-4 mb-6 border border-[#1A2238]">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-white font-bold" id="summaryHours">1 час</p>
+                        <p class="text-xs text-gray-400"><span id="modalPriceCalc"></span> /час</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold text-white" id="totalPrice">0,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка оплаты -->
+            <button id="submitBtn" onclick="submitRent()" class="w-full bg-[#4ADE80] hover:bg-[#3fce70] py-4 rounded-xl text-[#070B12] font-bold text-lg transition-all shadow-[0_0_20px_rgba(74,222,128,0.3)] flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Арендная плата: <span id="btnPrice"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentProduct = {
+        id: null,
+        priceUsd: 0,
+        priceRub: 0,
+        currency: 'USD'
+    };
+
+    function openModal(btn) {
+        currentProduct.id = btn.getAttribute('data-id');
+        currentProduct.priceUsd = parseFloat(btn.getAttribute('data-price-usd'));
+        currentProduct.priceRub = parseFloat(btn.getAttribute('data-price-rub'));
+        currentProduct.currency = btn.getAttribute('data-currency');
+        
+        document.getElementById('modalGameName').innerText = btn.getAttribute('data-name');
+        document.getElementById('modalGameId').innerText = currentProduct.id;
+        document.getElementById('modalImage').src = btn.getAttribute('data-image');
+        document.getElementById('modalAvailable').innerText = btn.getAttribute('data-available');
+        
+        // Устанавливаем цену в зависимости от валюты
+        let priceText = '';
+        if (currentProduct.currency === 'RUB') {
+            priceText = currentProduct.priceRub.toFixed(2) + ' ₽';
+        } else {
+            priceText = currentProduct.priceUsd.toFixed(4) + ' $';
+        }
+        
+        document.getElementById('modalPrice').innerText = priceText;
+        document.getElementById('modalPriceCalc').innerText = priceText;
+        
+        document.getElementById('rentHours').value = 1;
+        calculateTotal();
+        
+        document.getElementById('rentModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('rentModal').classList.add('hidden');
+    }
+
+    function setHours(h) {
+        document.getElementById('rentHours').value = h;
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        const hours = parseInt(document.getElementById('rentHours').value) || 1;
+        
+        let hoursText = hours + ' час';
+        if (hours > 1 && hours < 5) hoursText = hours + ' часа';
+        if (hours >= 5) hoursText = hours + ' часов';
+        document.getElementById('summaryHours').innerText = hoursText;
+
+        let total = 0;
+        let symbol = '';
+        
+        if (currentProduct.currency === 'RUB') {
+            total = currentProduct.priceRub * hours;
+            symbol = ' ₽';
+        } else {
+            total = currentProduct.priceUsd * hours;
+            symbol = ' $';
+        }
+
+        document.getElementById('totalPrice').innerText = total.toFixed(2) + symbol;
+        document.getElementById('btnPrice').innerText = total.toFixed(2) + symbol;
+    }
+
+    async function submitRent() {
+        const hours = parseInt(document.getElementById('rentHours').value);
+        const btn = document.getElementById('submitBtn');
+
+        btn.innerHTML = 'Обработка...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('/api/rent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: parseInt(currentProduct.id),
+                    hours: hours
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                window.location.href = '/dashboard';
+            } else {
+                alert('Ошибка: ' + (data.message || 'Недостаточно средств'));
+            }
+        } catch (e) {
+            alert('Ошибка сети: ' + e.message);
+        } finally {
+            let total = 0;
+            if (currentProduct.currency === 'RUB') total = currentProduct.priceRub * hours;
+            else total = currentProduct.priceUsd * hours;
+            
+            btn.innerHTML = `Арендная плата: ${total.toFixed(2)} ${currentProduct.currency === 'RUB' ? '₽' : '$'}`;
+            btn.disabled = false;
+        }
+    }
+</script>
+{{end}}

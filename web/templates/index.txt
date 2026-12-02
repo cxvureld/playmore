@@ -1,0 +1,132 @@
+{{define "index"}}
+<div class="mt-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-periwinkle">Каталог игр</h1>
+        <p class="text-sm text-gray-400">Доступно {{len .Products}} игр</p>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        
+        {{range .Products}}
+        <div class="glass rounded-2xl p-3 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(191,64,250,0.3)] group cursor-pointer flex flex-col justify-between">
+            
+            <div class="relative w-full aspect-[460/215] rounded-xl mb-3 overflow-hidden bg-kosellblack">
+                <img src="{{.ImageURL}}" alt="{{.Name}}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2 py-0.5 rounded-md text-[11px] font-bold text-green-400 border border-green-500/30 shadow-lg">
+                    {{.AvailableAccounts}} шт.
+                </div>
+            </div>
+            
+            <h3 class="text-[15px] font-bold text-periwinkle leading-tight mb-3 line-clamp-2" title="{{.Name}}">{{.Name}}</h3>
+            
+            <div class="mt-auto flex items-end justify-between">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-0.5">Цена за час</p>
+                    <p class="text-magenta font-mono font-bold text-xl drop-shadow-[0_0_8px_rgba(191,64,250,0.5)]">
+                        ${{printf "%.4f" (multiply .PricePerHourUSD 1.2)}}
+                    </p>
+                </div>
+                <button 
+                    data-id="{{.ID}}" 
+                    data-name="{{.Name}}" 
+                    data-price="{{printf "%.4f" (multiply .PricePerHourUSD 1.2)}}"
+                    onclick="openModal(this)" 
+                    class="bg-gradient-to-br from-ultrasonic to-magenta px-4 py-2 rounded-xl text-white text-xs font-bold hover:brightness-110 transition-all shadow-[0_4px_15px_rgba(191,64,250,0.4)] hover:shadow-[0_4px_20px_rgba(191,64,250,0.6)]">
+                    Арендовать
+                </button>
+            </div>
+        </div>
+        {{else}}
+        <div class="col-span-full text-center text-gray-400 py-10">
+            Игры не найдены или произошла ошибка при загрузке API.
+        </div>
+        {{end}}
+    </div>
+</div>
+
+<!-- Модальное окно аренды -->
+<div id="rentModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black/60 backdrop-blur-sm transition-opacity">
+    <div class="glass rounded-3xl p-6 w-full max-w-md mx-4 relative z-10 animate-[fadeIn_0.3s_ease-out]">
+        <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition">✕</button>
+        
+        <h2 class="text-2xl font-bold text-periwinkle mb-2">Аренда аккаунта</h2>
+        <p id="modalGameName" class="text-magenta font-semibold mb-6">Название игры</p>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Сколько часов?</label>
+                <input type="number" id="rentHours" value="24" min="1" max="720" oninput="calculateTotal()" class="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-magenta transition">
+            </div>
+            
+            <div class="flex justify-between items-center bg-black/30 p-4 rounded-xl border border-white/5">
+                <span class="text-gray-300">Итого к оплате:</span>
+                <span id="totalPrice" class="text-magenta font-mono font-bold text-xl">$0.00</span>
+            </div>
+            
+            <button id="submitBtn" onclick="submitRent()" class="w-full bg-gradient-to-r from-ultrasonic to-magenta py-3 rounded-xl text-white font-bold text-lg hover:brightness-110 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                Оплатить и арендовать
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentProductId = null;
+    let currentPrice = 0;
+
+    function openModal(btn) {
+        currentProductId = btn.getAttribute('data-id');
+        currentPrice = parseFloat(btn.getAttribute('data-price'));
+        const name = btn.getAttribute('data-name');
+        
+        document.getElementById('modalGameName').innerText = name;
+        document.getElementById('rentModal').classList.remove('hidden');
+        calculateTotal();
+    }
+
+    function closeModal() {
+        document.getElementById('rentModal').classList.add('hidden');
+    }
+
+    function calculateTotal() {
+        const hours = document.getElementById('rentHours').value;
+        const total = (currentPrice * (parseInt(hours) || 1)).toFixed(4);
+        document.getElementById('totalPrice').innerText = '$' + total;
+    }
+
+    async function submitRent() {
+        const hours = parseInt(document.getElementById('rentHours').value);
+        const total = (currentPrice * hours).toFixed(4);
+        const btn = document.getElementById('submitBtn');
+
+        btn.innerText = 'Обработка...';
+        btn.disabled = true;
+
+        try {
+            const response = await fetch('/api/rent', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: parseInt(currentProductId),
+                    hours: hours,
+                    price: parseFloat(total),
+                    name: document.getElementById('modalGameName').innerText
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                window.location.href = '/dashboard'; // Редирект в кабинет после успеха
+            } else {
+                alert('Ошибка: ' + (data.message || 'Недостаточно средств'));
+            }
+        } catch (e) {
+            alert('Ошибка сети: ' + e.message);
+        } finally {
+            btn.innerText = 'Оплатить и арендовать';
+            btn.disabled = false;
+        }
+    }
+</script>
+{{end}}

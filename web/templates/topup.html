@@ -1,0 +1,153 @@
+{{define "topup"}}
+<div class="max-w-4xl mx-auto mt-8">
+    <div class="text-center mb-6">
+        <h1 class="text-3xl font-bold text-textmain mb-2">Пополнение баланса</h1>
+        <div class="flex justify-center gap-4">
+            <div class="glass px-4 py-1 rounded-lg text-sm text-green-400 border border-green-500/20">USD ${{printf "%.4f" .Balance}}</div>
+            <div class="glass px-4 py-1 rounded-lg text-sm text-primary border border-primary/20">RUB {{printf "%.2f" .Balance}} ₽</div>
+        </div>
+    </div>
+
+    <div class="glass rounded-3xl p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- ЛЕВАЯ ЧАСТЬ: Способы оплаты -->
+            <div>
+                <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Способ оплаты</h3>
+                <div class="grid grid-cols-2 gap-3" id="paymentMethods">
+                    <!-- Карты РФ -->
+                    <button onclick="selectMethod(this, 'card')" class="method-btn flex flex-col items-start p-4 rounded-xl border border-[#1A2238] bg-[#0F1524] hover:border-primary/50 transition group">
+                        <div class="text-xl mb-2 text-gray-400 group-hover:text-primary transition">💳</div>
+                        <p class="text-sm font-bold text-textmain">Русские карты</p>
+                        <p class="text-xs text-gray-500">Platega</p>
+                    </button>
+                    <!-- Зарубежные карты -->
+                    <button class="flex flex-col items-start p-4 rounded-xl border border-[#1A2238] bg-[#0F1524] opacity-50 cursor-not-allowed">
+                        <div class="text-xl mb-2 text-gray-500">💳</div>
+                        <p class="text-sm font-bold text-gray-500">Зарубежные карты</p>
+                        <p class="text-xs text-red-500">Временно недоступно</p>
+                    </button>
+                    <!-- СБП -->
+                    <button onclick="selectMethod(this, 'sbp')" class="method-btn flex flex-col items-start p-4 rounded-xl border border-[#1A2238] bg-[#0F1524] hover:border-primary/50 transition group">
+                        <div class="text-xl mb-2 text-gray-400 group-hover:text-primary transition">⚡</div>
+                        <p class="text-sm font-bold text-textmain">СБП</p>
+                        <p class="text-xs text-gray-500">Platega</p>
+                    </button>
+                    <!-- СБП 2 -->
+                    <button onclick="selectMethod(this, 'sbp2')" class="method-btn flex flex-col items-start p-4 rounded-xl border border-[#1A2238] bg-[#0F1524] hover:border-primary/50 transition group">
+                        <div class="text-xl mb-2 text-gray-400 group-hover:text-primary transition">⚡</div>
+                        <p class="text-sm font-bold text-textmain">СБП</p>
+                        <p class="text-xs text-gray-500">Antilopay</p>
+                    </button>
+                    <!-- Крипта 1 -->
+                    <button onclick="selectMethod(this, 'crypto')" class="method-btn flex flex-col items-start p-4 rounded-xl border border-[#1A2238] bg-[#0F1524] hover:border-primary/50 transition group">
+                        <div class="text-xl mb-2 text-gray-400 group-hover:text-primary transition">₿</div>
+                        <p class="text-sm font-bold text-textmain">Криптовалюта</p>
+                        <p class="text-xs text-gray-500">ATLOS</p>
+                    </button>
+                    <!-- Крипта 2 -->
+                    <button onclick="selectMethod(this, 'crypto2')" class="method-btn flex flex-col items-start p-4 rounded-xl border border-[#1A2238] bg-[#0F1524] hover:border-primary/50 transition group">
+                        <div class="text-xl mb-2 text-gray-400 group-hover:text-primary transition">₿</div>
+                        <p class="text-sm font-bold text-textmain">Криптовалюта</p>
+                        <p class="text-xs text-gray-500">Platega</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ПРАВАЯ ЧАСТЬ: Сумма и зачисление -->
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-widest">Зачислить на баланс</h3>
+                    <div class="flex gap-1 bg-[#0F1524] border border-[#1A2238] rounded-lg p-1">
+                        <button class="px-3 py-1 text-xs font-bold text-textmain bg-[#1A2238] rounded">RUB</button>
+                        <button class="px-3 py-1 text-xs font-bold text-gray-500 hover:text-textmain transition">USD</button>
+                    </div>
+                </div>
+                
+                <p class="text-xs text-gray-500 mb-4">Средства будут зачислены в рублях</p>
+
+                <p class="text-sm text-gray-400 mb-2">Сумма оплаты</p>
+                <div class="grid grid-cols-3 gap-2 mb-4" id="presetAmounts">
+                    <button onclick="setAmount(100)" class="bg-[#1A2238] hover:bg-[#2A3258] text-textmain py-2 rounded-lg text-sm font-bold transition">₽100</button>
+                    <button onclick="setAmount(250)" class="bg-[#1A2238] hover:bg-[#2A3258] text-textmain py-2 rounded-lg text-sm font-bold transition">₽250</button>
+                    <button onclick="setAmount(500)" class="bg-[#1A2238] hover:bg-[#2A3258] text-textmain py-2 rounded-lg text-sm font-bold transition">₽500</button>
+                    <button onclick="setAmount(1000)" class="bg-[#1A2238] hover:bg-[#2A3258] text-textmain py-2 rounded-lg text-sm font-bold transition">₽1,000</button>
+                    <button onclick="setAmount(1500)" class="bg-[#1A2238] hover:bg-[#2A3258] text-textmain py-2 rounded-lg text-sm font-bold transition">₽1,500</button>
+                    <button onclick="setAmount(2000)" class="bg-[#1A2238] hover:bg-[#2A3258] text-textmain py-2 rounded-lg text-sm font-bold transition">₽2,000</button>
+                </div>
+
+                <p class="text-sm text-gray-400 mb-2">Своя сумма оплаты</p>
+                <input type="number" id="customAmount" placeholder="₽ 1000" value="100" oninput="updateTotal()" class="w-full bg-[#0F1524] border border-[#1A2238] rounded-xl px-4 py-3 text-textmain focus:outline-none focus:border-primary transition mb-6">
+
+                <div class="bg-[#070B12] rounded-xl p-4 border border-[#1A2238] mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-400">Сумма оплаты</span>
+                        <span class="text-lg font-bold text-white" id="displayAmount">₽100</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-400">Баланс после пополнения</span>
+                        <span class="text-sm font-bold text-primary" id="displayBalance">₽{{printf "%.2f" .Balance}}</span>
+                    </div>
+                </div>
+
+                <!-- Форма для отправки (пока не активна) -->
+                <form action="/topup/submit" method="POST">
+                    <input type="hidden" name="amount" id="formAmount" value="100">
+                    <button type="submit" class="w-full bg-[#4ADE80] hover:bg-[#3fce70] py-4 rounded-xl text-[#070B12] font-bold text-lg transition-all shadow-[0_0_20px_rgba(74,222,128,0.3)]">
+                        Перейти к оплате
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Выносим баланс в data-атрибут, чтобы JS не видел Go-синтаксис -->
+<div id="pageData" data-balance="{{printf "%.2f" .Balance}}" class="hidden"></div>
+
+<script>
+    // Читаем баланс из data-атрибута
+    let currentBalance = parseFloat(document.getElementById('pageData').getAttribute('data-balance')) || 0;
+
+    function selectMethod(btn, method) {
+        // Убираем подсветку со всех кнопок
+        document.querySelectorAll('.method-btn').forEach(el => {
+            el.classList.remove('border-primary', 'shadow-glow-cyan');
+            el.classList.add('border-[#1A2238]');
+            const icon = el.querySelector('div');
+            icon.classList.remove('text-primary');
+            icon.classList.add('text-gray-400');
+        });
+
+        // Подсвечиваем выбранную
+        btn.classList.remove('border-[#1A2238]');
+        btn.classList.add('border-primary', 'shadow-glow-cyan');
+        const icon = btn.querySelector('div');
+        icon.classList.remove('text-gray-400');
+        icon.classList.add('text-primary');
+    }
+
+    function setAmount(amount) {
+        document.getElementById('customAmount').value = amount;
+        updateTotal();
+    }
+
+    function updateTotal() {
+        let amount = parseFloat(document.getElementById('customAmount').value) || 0;
+        if (amount < 0) amount = 0;
+
+        document.getElementById('displayAmount').innerText = '₽' + amount.toFixed(2);
+        
+        let newBalance = currentBalance + amount;
+        document.getElementById('displayBalance').innerText = '₽' + newBalance.toFixed(2);
+
+        document.getElementById('formAmount').value = amount;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateTotal();
+        const firstBtn = document.querySelector('.method-btn');
+        if (firstBtn) selectMethod(firstBtn, 'card');
+    });
+</script>
+{{end}}

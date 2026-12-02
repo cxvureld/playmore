@@ -1,0 +1,72 @@
+{{define "game_grid"}}
+<div id="game-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+    {{template "game_cards" .}}
+</div>
+{{template "load_more_btn" .}}
+{{end}}
+
+{{define "game_cards"}}
+{{range .Products}}
+<div class="glass rounded-2xl p-3 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_30px_rgba(35,83,71,0.4)] group cursor-pointer flex flex-col justify-between">
+    <div class="relative w-full aspect-[460/215] rounded-xl mb-3 overflow-hidden bg-bg">
+        <img src="{{.ImageURL}}" alt="{{.Name}}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+        <!-- Зеленая плашка наличия -->
+        <div class="absolute bottom-2 left-2 bg-[#0b3b1e]/90 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold text-green-400 border border-green-500/30 shadow-lg flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            В наличии {{.AvailableAccounts}} штук.
+        </div>
+    </div>
+    
+    <div class="flex items-center justify-between mb-1">
+        <h3 class="text-[15px] font-bold text-textmain leading-tight line-clamp-1" title="{{.Name}}">{{.Name}}</h3>
+        <span class="text-[10px] text-gray-500 font-mono">ID: {{.ID}}</span>
+    </div>
+
+    <div class="mt-auto">
+        {{if eq $.Currency "RUB"}}
+            <p class="text-textmain font-bold text-lg">
+                {{printf "%.2f" (multiply .PricePerHourRub 3)}} ₽
+            </p>
+            <p class="text-gray-400 text-[10px] mt-1">или {{printf "%.4f" (multiply .PricePerHourUSD 3)}} $ / час</p>
+        {{else}}
+            <p class="text-textmain font-bold text-lg">
+                {{printf "%.4f" (multiply .PricePerHourUSD 3)}} $
+            </p>
+            <p class="text-gray-400 text-[10px] mt-1">или {{printf "%.2f" (multiply .PricePerHourRub 3)}} ₽ / час</p>
+        {{end}}
+    </div>
+
+    <!-- Кнопка, которая вызывает модалку -->
+    <button 
+        data-id="{{.ID}}" 
+        data-name="{{.Name}}" 
+        data-price-usd="{{printf "%.4f" (multiply .PricePerHourUSD 3)}}"
+        data-price-rub="{{printf "%.2f" (multiply .PricePerHourRub 3)}}"
+        data-currency="{{$.Currency}}"
+        data-available="{{.AvailableAccounts}}"
+        data-image="{{.ImageURL}}"
+        onclick="openModal(this)" 
+        class="mt-4 block text-center w-full bg-[#00FCFE] hover:brightness-110 py-2 rounded-xl text-[#070B12] text-xs font-bold transition-all shadow-[0_0_15px_rgba(0,252,254,0.3)]">
+        Арендовать
+    </button>
+</div>
+{{else}}
+<div class="col-span-full text-center text-gray-400 py-10">
+    Игры не найдены.
+</div>
+{{end}}
+{{end}}
+
+{{define "load_more_btn"}}
+<div id="load-more-container" class="flex justify-center mt-10" {{if .HasMore}}hx-swap-oob="outerHTML"{{end}}>
+    {{if .HasMore}}
+    <button 
+        hx-get="/catalog?page={{add .Page 1}}&q={{.Query}}" 
+        hx-target="#game-grid-container" 
+        hx-swap="beforeend"
+        class="glass px-8 py-3 rounded-xl text-textmain font-bold hover:bg-white/10 transition-all border border-primary/20 hover:border-primary/50">
+        Показать больше
+    </button>
+    {{end}}
+</div>
+{{end}}

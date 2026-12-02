@@ -1,0 +1,301 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playmore</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#070B12',
+                        surface: '#0F1524',
+                        elevated: '#1A2238',
+                        primary: '#00FCFE',
+                        secondary: '#B531FD',
+                        textmain: '#EAF2FF',
+                        accentPink: '#FF2D7A',
+                        accentLime: '#A6FF00',
+                        accentOrange: '#FFC542',
+                        accentBlue: '#7BD9FF',
+                    },
+                    backgroundImage: {
+                        'neon-gradient': 'linear-gradient(90deg, #00FCFE 0%, #0077FF 100%)',
+                        'purple-gradient': 'linear-gradient(90deg, #B531FD 0%, #FF2D7A 100%)',
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 15px rgba(0, 252, 254, 0.4)',
+                        'glow-purple': '0 0 15px rgba(181, 49, 253, 0.4)',
+                        'glow-pink': '0 0 15px rgba(255, 45, 122, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070B12;
+            color: #EAF2FF;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(15, 21, 36, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(234, 242, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Контейнер для SVG фона */
+        .svg-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+            background-color: #070B12;
+        }
+
+        .neon-path {
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+        }
+
+        .path-cyan {
+            stroke: #00FCFE;
+            filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #00FCFE) drop-shadow(0 0 25px rgba(0, 252, 254, 0.8));
+        }
+        .path-purple {
+            stroke: #B531FD;
+            filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #B531FD) drop-shadow(0 0 25px rgba(181, 49, 253, 0.8));
+        }
+        .path-pink {
+            stroke: #FF2D7A;
+            filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #FF2D7A) drop-shadow(0 0 25px rgba(255, 45, 122, 0.8));
+        }
+
+        /* Анимация появления контента */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+    
+    <!-- Оверлей загрузки -->
+    <div id="page-loader" class="fixed inset-0 z-[9999] hidden flex-col items-center justify-center bg-[#070B12]">
+        <div class="relative w-24 h-24">
+            <!-- Внешнее кольцо -->
+            <div class="absolute inset-0 rounded-full border-4 border-[#1A2238]"></div>
+            <!-- Светящееся кольцо (анимация) -->
+            <div class="absolute inset-0 rounded-full border-4 border-t-[#00FCFE] border-r-transparent border-b-transparent border-l-transparent animate-spin shadow-[0_0_20px_rgba(0,252,254,0.5)]"></div>
+            <!-- Текст внутри -->
+            <div class="absolute inset-0 flex items-center justify-center text-[#00FCFE] font-bold text-xl animate-pulse">
+                P
+            </div>
+        </div>
+        <p class="mt-6 text-[#00FCFE] font-mono tracking-widest animate-pulse">ЗАГРУЗКА...</p>
+    </div>
+
+    <!-- SVG Фон с изогнутыми линиями -->
+    <svg class="svg-bg" preserveAspectRatio="none" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+        <path class="neon-path path-purple" d="M -100 900 Q 400 400 800 -100" />
+        <path class="neon-path path-purple" d="M -100 1200 Q 500 800 1200 200" opacity="0.6" />
+        <path class="neon-path path-cyan" d="M 2100 200 Q 1500 700 900 1100" />
+        <path class="neon-path path-cyan" d="M 2100 -100 Q 1600 400 1000 800" opacity="0.6" />
+        <path class="neon-path path-pink" d="M -100 1100 Q 400 1000 1000 1200" />
+        <path class="neon-path path-pink" d="M 900 1200 Q 1500 900 2100 1200" opacity="0.7" />
+    </svg>
+
+    <!-- Canvas для снега -->
+    <canvas id="snow-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <header class="fixed top-0 left-0 w-full z-[100] glass px-6 py-4 flex justify-between items-center">
+        <!-- Логотип и Навигация -->
+        <div class="flex items-center gap-8">
+            <div class="text-2xl font-bold text-textmain tracking-wider">
+                <a href="/">Playmore</a>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="/catalog" class="text-textmain hover:text-primary transition font-medium {{if eq .ActivePage "catalog"}}text-primary{{end}}">Арендовать</a>
+                <a href="/offline" class="text-gray-400 hover:text-textmain transition font-medium {{if eq .ActivePage "offline"}}text-primary{{end}}">Офлайн</a>
+            </nav>
+        </div>
+        
+        <!-- Правая часть: Баланс + Профиль -->
+        <div class="flex gap-4 items-center relative">
+            
+            <!-- Плашка баланса -->
+            {{if .IsLoggedIn}}
+                <a href="/topup" class="flex items-center gap-2 glass px-4 py-2 rounded-lg text-sm border border-primary/30 shadow-glow-cyan hover:bg-white/5 transition">
+                    <span class="text-textmain font-bold">
+                        {{if eq .Currency "RUB"}}
+                            {{printf "%.2f" .Balance}} ₽
+                        {{else}}
+                            ${{printf "%.2f" .Balance}}
+                        {{end}}
+                    </span>
+                </a>
+            {{end}}
+
+            {{if .IsLoggedIn}}
+                <!-- Меню профиля -->
+                <div class="relative">
+                    <button onclick="toggleProfileMenu()" class="flex items-center gap-2 glass px-3 py-2 rounded-xl hover:bg-white/5 transition text-textmain font-semibold border border-primary/30 shadow-glow-cyan">
+                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xs text-bg font-bold">
+                            👤
+                        </div>
+                        <span class="hidden sm:block">{{.UserEmail}}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    
+                    <!-- Выпадающее меню -->
+                    <div id="profileMenu" class="hidden absolute right-0 mt-2 w-56 glass rounded-2xl p-2 shadow-2xl border border-primary/20 z-[200] bg-surface/95">
+                        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-sm text-textmain hover:bg-white/10 rounded-xl transition">
+                            <span>👤</span> Профиль
+                        </a>
+                        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-sm text-textmain hover:bg-white/10 rounded-xl transition">
+                            <span>🎮</span> Мои аренды
+                        </a>
+                        <a href="/offline" class="flex items-center gap-3 px-4 py-3 text-sm text-gray-400 hover:bg-white/10 rounded-xl transition cursor-not-allowed">
+                            <span>📦</span> Офлайн (скоро)
+                        </a>
+                        <div class="border-t border-white/10 my-1"></div>
+                        <a href="/logout/confirm" class="flex items-center gap-3 px-4 py-3 text-sm text-accentPink hover:bg-accentPink/10 rounded-xl transition">
+                            <span>🚪</span> Выйти
+                        </a>
+                    </div>
+                </div>
+            {{else}}
+                <a href="/login" class="text-textmain hover:text-primary transition font-semibold">Войти</a>
+                <a href="/register" class="bg-gradient-to-r from-primary to-secondary px-4 py-2 rounded-lg text-bg font-bold hover:opacity-90 transition shadow-glow-purple">Регистрация</a>
+            {{end}}
+        </div>
+    </header>
+
+    <!-- Добавили анимацию появления контента -->
+    <main class="relative z-10 container mx-auto p-6 pt-24 flex-grow animate-[fadeIn_0.5s_ease-out]">
+        {{.Content}}
+    </main>
+
+    <!-- Футер -->
+    <footer class="relative z-10 w-full mt-20 border-t border-white/5 bg-[#070B12]/80 backdrop-blur-md py-8 mt-auto">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-xl font-bold text-textmain">
+                Playmore
+            </div>
+            <div class="flex gap-6 text-sm text-gray-400">
+                <a href="#" class="hover:text-primary transition">О нас</a>
+                <a href="#" class="hover:text-primary transition">Условия использования</a>
+                <a href="#" class="hover:text-primary transition">Политика конфиденциальности</a>
+                <a href="#" class="hover:text-primary transition">Telegram</a>
+            </div>
+            <div class="text-xs text-gray-500">
+                © 2026 Playmore. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Снег
+        const canvas = document.getElementById('snow-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+            
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+            
+            const snowflakes = [];
+            for (let i = 0; i < 100; i++) {
+                snowflakes.push({
+                    x: Math.random() * width, y: Math.random() * height,
+                    radius: Math.random() * 2 + 1, speedY: Math.random() * 1 + 0.5,
+                    speedX: Math.random() * 0.5 - 0.25, opacity: Math.random() * 0.5 + 0.3
+                });
+            }
+            
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = '#EAF2FF';
+                ctx.beginPath();
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const flake = snowflakes[i];
+                    ctx.moveTo(flake.x, flake.y);
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.globalAlpha = flake.opacity;
+                }
+                ctx.fill(); 
+                ctx.globalAlpha = 1; 
+                updateSnow();
+            }
+            
+            function updateSnow() {
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const flake = snowflakes[i];
+                    flake.y += flake.speedY; 
+                    flake.x += flake.speedX;
+                    if (flake.y > height) { flake.y = -10; flake.x = Math.random() * width; }
+                    if (flake.x > width) flake.x = 0;
+                    if (flake.x < 0) flake.x = width;
+                }
+            }
+            
+            function animate() { drawSnow(); requestAnimationFrame(animate); }
+            animate();
+        }
+
+        // Логика переходов с анимацией
+        document.addEventListener('DOMContentLoaded', () => {
+            const loader = document.getElementById('page-loader');
+            
+            document.body.addEventListener('click', (e) => {
+                const link = e.target.closest('a');
+                
+                if (!link || link.host !== window.location.host || link.getAttribute('href').startsWith('#') || link.target === '_blank') {
+                    return;
+                }
+
+                if (link.href === window.location.href) {
+                    return;
+                }
+
+                e.preventDefault();
+
+                loader.classList.remove('hidden');
+                loader.classList.add('flex');
+
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 400);
+            });
+        });
+
+        function toggleProfileMenu() {
+            document.getElementById('profileMenu').classList.toggle('hidden');
+        }
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('profileMenu');
+            const btn = event.target.closest('button[onclick="toggleProfileMenu()"]');
+            if (menu && !menu.contains(event.target) && !btn) {
+                menu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
+{{end}}

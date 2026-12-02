@@ -1,0 +1,18 @@
+{{define "logout_confirm"}}
+<div class="flex justify-center items-center min-h-[60vh]">
+    <div class="glass rounded-3xl p-10 w-full max-w-md text-center">
+        <div class="text-5xl mb-6">🚪</div>
+        <h2 class="text-3xl font-bold text-textmain mb-4">Вы точно хотите выйти?</h2>
+        <p class="text-gray-400 mb-8">Вы сможете войти снова в любой момент.</p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="/logout" class="bg-accentPink hover:bg-[#ff4d8d] px-8 py-3 rounded-xl text-white font-bold transition-all shadow-[0_0_15px_rgba(255,45,122,0.3)]">
+                Выйти
+            </a>
+            <a href="/dashboard" class="bg-[#1A2238] hover:bg-[#2A3258] px-8 py-3 rounded-xl text-textmain font-bold transition-all">
+                Остаться
+            </a>
+        </div>
+    </div>
+</div>
+{{end}}

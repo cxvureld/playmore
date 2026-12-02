@@ -1,0 +1,40 @@
+{{define "landing"}}
+<div class="flex flex-col items-center justify-center min-h-[80vh] text-center">
+    <h1 class="text-5xl md:text-7xl font-extrabold text-textmain mb-6 leading-tight">
+        Играйте в любую <br> игру Steam
+    </h1>
+    <p class="text-lg md:text-xl text-textmain/80 max-w-2xl mb-10">
+        Просто возьмите напрокат — пополните баланс, выберите игру и играйте уже через минуту. Не можете найти свою? Запросите её.
+    </p>
+    
+    <div class="flex flex-col sm:flex-row gap-4">
+        <!-- Кнопка 1: Сплошной циан с темным текстом -->
+        <a href="/catalog" class="bg-[#00FCFE] px-8 py-4 rounded-xl text-[#070B12] font-bold text-lg hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,252,254,0.5)]">
+            Посмотреть варианты аренды →
+        </a>
+        <!-- Кнопка 2: Сплошной пурпур с белым текстом -->
+        <a href="/register" class="bg-[#B531FD] px-8 py-4 rounded-xl text-white font-bold text-lg hover:brightness-110 transition-all shadow-[0_0_20px_rgba(181,49,253,0.5)]">
+            Зарегистрироваться
+        </a>
+    </div>
+
+    <!-- Блок с преимуществами (как на скрине) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-20 w-full max-w-5xl">
+        <div class="bg-[#0F1524] border border-white/5 p-6 rounded-2xl text-left shadow-lg">
+            <div class="text-[#00FCFE] text-3xl mb-3">⚡</div>
+            <h3 class="text-xl font-bold text-textmain mb-2">Мгновенный доступ</h3>
+            <p class="text-sm text-textmain/60">Арендуйте и разблокируйте доступ за считанные секунды.</p>
+        </div>
+        <div class="bg-[#0F1524] border border-white/5 p-6 rounded-2xl text-left shadow-lg">
+            <div class="text-[#B531FD] text-3xl mb-3">🛡️</div>
+            <h3 class="text-xl font-bold text-textmain mb-2">Гибкие условия</h3>
+            <p class="text-sm text-textmain/60">Оплата картой, СБП или криптовалютой.</p>
+        </div>
+        <div class="bg-[#0F1524] border border-white/5 p-6 rounded-2xl text-left shadow-lg">
+            <div class="text-[#00FCFE] text-3xl mb-3">🎧</div>
+            <h3 class="text-xl font-bold text-textmain mb-2">Всегда здесь</h3>
+            <p class="text-sm text-textmain/60">Поддержка ответит на ваши вопросы в любое время.</p>
+        </div>
+    </div>
+</div>
+{{end}}
